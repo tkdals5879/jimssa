@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { drawMark, drawStroke, scene, type Mark, type Spot } from "@/components/map/draw";
+import { FOCUS_STYLES, useMapFocus } from "@/components/map/focus";
 import { liveMap, onMapFailure } from "@/components/map/loader";
 import { dayColor, MODE_COLORS } from "@/components/plan/colors";
 import { RouteBoard, type MapProblem } from "@/components/plan/route-board";
 import type { DayPlan } from "@/lib/timeline";
+import { cx } from "@/lib/cx";
 import { MODE_NAMES, MODES } from "@/lib/trip-view";
 
 const EMPTY: Mark[] = [];
@@ -27,6 +29,7 @@ export function MapBoard({ days, single, share, candidates = EMPTY, onPick }: {
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [height, setHeight] = useState(0);
   const [problem, setProblem] = useState<MapProblem | null>(null);
+  const [focus, setFocus] = useMapFocus();
   const drawing = useMemo(() => scene(days, single), [days, single]);
   const marks = useMemo(() => [...drawing.marks, ...candidates], [drawing, candidates]);
   const found = candidates.filter((mark) => mark.kind === "candidate");
@@ -51,9 +54,13 @@ export function MapBoard({ days, single, share, candidates = EMPTY, onPick }: {
 
   useEffect(() => {
     if (!map) return;
-    const undo = [...drawing.strokes.map((stroke) => drawStroke(map, stroke)), ...marks.map((mark) => drawMark(map, mark))];
+    const undo = [...drawing.strokes.map((stroke) => drawStroke(map, stroke, focus)), ...marks.map((mark) => drawMark(map, mark))];
     return () => undo.forEach((clear) => clear());
-  }, [map, drawing, marks]);
+  }, [map, drawing, marks, focus]);
+
+  useEffect(() => {
+    map?.setOptions({ styles: focus ? FOCUS_STYLES : [] });
+  }, [map, focus]);
 
   useEffect(() => {
     if (!box.current) return;
@@ -99,9 +106,19 @@ export function MapBoard({ days, single, share, candidates = EMPTY, onPick }: {
   const legend = legendOf(days, single);
   return (
     <div className="relative h-full bg-[#ECEDE7]">
-      <div ref={box} role="region" aria-label="지도" className="h-full w-full" />
+      <div ref={box} role="region" aria-label="지도" className="h-[calc(100%-16px)] w-full lg:h-full" />
       {!map && <p role="status" className="absolute inset-0 flex items-center justify-center text-sm text-muted">지도를 불러오고 있어요</p>}
-      <div className="pointer-events-none absolute right-4 top-4 hidden flex-col items-end gap-2 lg:flex">
+      {map && height > 100 && (
+        <button
+          type="button"
+          aria-pressed={focus}
+          onClick={() => setFocus(!focus)}
+          className={cx("absolute bottom-10 right-3 flex h-11 items-center rounded-lg px-3.5 text-sm font-bold shadow-md lg:bottom-auto lg:right-4 lg:top-4 lg:h-10", focus ? "bg-forest text-white" : "bg-white text-ink")}
+        >
+          동선 강조
+        </button>
+      )}
+      <div className="pointer-events-none absolute right-4 top-16 hidden flex-col items-end gap-2 lg:flex">
         {legend.length > 0 && (
           <ul aria-label="선 색" className="flex flex-wrap gap-3 rounded-lg bg-white px-3 py-2 text-xs text-body shadow">
             {legend.map((item) => <li key={item.name} className="flex items-center gap-1.5"><span className="h-1 w-4 rounded" style={{ background: item.color }} />{item.name}</li>)}

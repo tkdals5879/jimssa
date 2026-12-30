@@ -97,12 +97,23 @@ export function drawMark(map: google.maps.Map, mark: Mark): () => void {
   return () => overlay.setMap(null);
 }
 
-export function drawStroke(map: google.maps.Map, stroke: Stroke): () => void {
-  const line = new google.maps.Polyline({
-    map, path: stroke.path, clickable: false, strokeColor: stroke.color, strokeWeight: stroke.weight, strokeOpacity: stroke.dotted ? 0 : 0.95,
+export function drawStroke(map: google.maps.Map, stroke: Stroke, focus: boolean): () => void {
+  const weight = focus ? stroke.weight + 2 : stroke.weight;
+  const base = { map, path: stroke.path, clickable: false };
+  const lines = [new google.maps.Polyline({
+    ...base, strokeColor: stroke.color, strokeWeight: weight, strokeOpacity: stroke.dotted ? 0 : focus ? 1 : 0.95, zIndex: 2,
     icons: stroke.dotted
-      ? [{ icon: { path: google.maps.SymbolPath.CIRCLE, scale: stroke.weight / 1.8, fillColor: stroke.color, fillOpacity: 1, strokeOpacity: 0 }, offset: "0", repeat: "11px" }]
+      ? [{
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE, scale: weight / 1.8, fillColor: stroke.color, fillOpacity: 1,
+          strokeColor: "#FFFFFF", strokeOpacity: focus ? 1 : 0, strokeWeight: 1.5,
+        },
+        offset: "0", repeat: focus ? "14px" : "11px",
+      }]
       : undefined,
-  });
-  return () => line.setMap(null);
+  })];
+  if (focus && !stroke.dotted) {
+    lines.push(new google.maps.Polyline({ ...base, strokeColor: "#FFFFFF", strokeWeight: weight + 5, strokeOpacity: 1, zIndex: 1 }));
+  }
+  return () => lines.forEach((line) => line.setMap(null));
 }
