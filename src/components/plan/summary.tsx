@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
-import { cx } from "@/lib/cx";
 import { duration } from "@/lib/dates";
+import { approxWon, moneyParts, type MoneyDisplay } from "@/lib/money";
 import type { DayPlan } from "@/lib/timeline";
 
-export function DaySummaryBar({ day, fare }: { day: DayPlan; fare: ReactNode }) {
+export function DaySummaryBar({ day, rates, display }: { day: DayPlan; rates: Record<string, number>; display: MoneyDisplay }) {
   const { summary } = day;
   const total = summary.stayMin + summary.moveMin;
+  const { fares } = summary;
+  const only = fares[0];
+  const single = fares.length === 1 && only ? moneyParts(only.amount, only.currency, display, rates[only.currency]) : null;
   if (summary.alert) {
     return (
       <section aria-label={`${day.index}일차 요약`} className="shrink-0 bg-warn px-3.5 py-3 text-[13px] text-white lg:px-5">
@@ -23,7 +25,14 @@ export function DaySummaryBar({ day, fare }: { day: DayPlan; fare: ReactNode }) 
         <b className="text-sun">
           {day.index}일차 요약 · 방문 {summary.visits}곳{summary.warnings > 0 && ` · 경고 ${summary.warnings}`}
         </b>
-        {total ? fare : <span>체류·이동 0분</span>}
+        {total ? (
+          fares.length > 0 && (
+            <span>
+              교통비 <b>{single ? single.main : approxWon(fares.reduce((sum, fare) => sum + fare.amount * (rates[fare.currency] ?? 0), 0))}</b>
+              {single?.sub && <span className="ml-1 text-xs text-[#D8E3DD]">{single.sub}</span>}
+            </span>
+          )
+        ) : <span>체류·이동 0분</span>}
       </div>
       {total ? (
         <>
@@ -34,7 +43,7 @@ export function DaySummaryBar({ day, fare }: { day: DayPlan; fare: ReactNode }) 
             <span>체류 <b>{duration(summary.stayMin)}</b></span>
             <span>
               이동 <b>{duration(summary.moveMin)}</b>
-              {summary.undecided > 0 && <span className={cx("text-sun")}> + 미정 {summary.undecided}구간</span>}
+              {summary.undecided > 0 && <span className="text-sun"> + 미정 {summary.undecided}구간</span>}
             </span>
           </div>
         </>

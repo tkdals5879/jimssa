@@ -16,7 +16,7 @@ const view = (patch: Partial<TripView> = {}): TripView => ({
   title: "후쿠오카 여행", startsOn: "2026-11-20", endsOn: "2026-11-24", arrivesOn: "2026-11-20", leavesOn: "2026-11-23",
   length: "3박 5일", airportIn: "FUK", airportOut: "FUK", arrivalFrom: 600, leaveBy: 1315, departsAt: "23:55", bufferLabel: "2시간",
   lodgings: [{ ref: "lodging:h", title: "하카타 호텔", address: null, lat: null, lng: null, check_in: "2026-11-20", check_out: "2026-11-23" }],
-  dayStarts: {}, stops: [], legs: [], moneyDisplay: "both", rates: {}, ...patch,
+  dayStarts: {}, stops: [], legs: [], moneyDisplay: "both", rates: {}, currencies: ["JPY"], ...patch,
 });
 const everyday = (o: number, c: number) => ({ always: false, periods: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ d, o, c })) });
 

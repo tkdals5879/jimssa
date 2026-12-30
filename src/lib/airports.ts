@@ -59,3 +59,7 @@ export function searchAirports(query: string, limit = 8): Airport[] {
   }
   return scored.sort((a, b) => a.score - b.score).slice(0, limit).map((entry) => entry.airport);
 }
+
+export function localCurrencies(airportIn: string, airportOut: string): string[] {
+  return [...new Set([countryOf(airportIn).currency, countryOf(airportOut).currency])];
+}

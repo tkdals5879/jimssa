@@ -83,4 +83,5 @@ export type TripView = {
   legs: LegView[];
   moneyDisplay: "both" | "local" | "krw";
   rates: Record<string, number>;
+  currencies: string[];
 };

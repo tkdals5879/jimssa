@@ -2,12 +2,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
+import { localCurrencies } from "@/lib/airports";
 import { addDays, diffDays, duration, rangeLabel, splitLocal } from "@/lib/dates";
 import { Hours } from "@/lib/hours";
 import { lengthLabel, tripLength } from "@/lib/nights";
 import { userDb } from "@/lib/supabase/server";
 import type { Category, LegView, Mode, Step, TripView } from "@/lib/trip-view";
 import { requireUser } from "@/server/auth";
+import { latestRates } from "@/server/fx";
 
 export type Member = {
   id: string;
@@ -75,6 +77,7 @@ export async function loadPlan(id: string): Promise<TripView> {
   ]);
   if (stops.error || legs.error || starts.error) throw new Error("plan load failed");
   const arrives = splitLocal(trip.out_arrives_at);
+  const currencies = localCurrencies(trip.airport_in, trip.airport_out);
   const { leavesOn, leaveBy } = leaving(trip.back_departs_at, trip.departure_buffer_min, arrives.date);
   return {
     title: trip.title,
@@ -106,6 +109,7 @@ export async function loadPlan(id: string): Promise<TripView> {
       steps: (leg.steps as Step[] | null) ?? null, path: leg.path,
     })),
     moneyDisplay: trip.money_display as TripView["moneyDisplay"],
-    rates: {},
+    rates: await latestRates(legs.data.flatMap((leg) => (leg.fare_amount && leg.fare_currency ? [leg.fare_currency] : []))),
+    currencies,
   };
 }
