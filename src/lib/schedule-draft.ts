@@ -1,4 +1,4 @@
-import { addDays, splitLocal } from "@/lib/dates";
+import { addDays, diffDays, splitLocal } from "@/lib/dates";
 import { listNights, type Flights, type Night } from "@/lib/nights";
 import { flightProblem } from "@/lib/trip-input";
 
@@ -134,5 +134,17 @@ export function schedulePayload(draft: ScheduleDraft) {
       id: stay.id, title: stay.title, address: stay.address, place_id: stay.place_id,
       lat: stay.lat, lng: stay.lng, check_in: stay.check_in, check_out: stay.check_out,
     })),
+  };
+}
+
+export function shiftStays(draft: ScheduleDraft, previousArrival: string): ScheduleDraft {
+  const days = diffDays(previousArrival, draft.outArrives.date);
+  if (!days) return draft;
+  const move = (date: string) => (date ? addDays(date, days) : date);
+  return {
+    ...draft,
+    lodgings: draft.lodgings.map((stay) => ({ ...stay, check_in: move(stay.check_in), check_out: move(stay.check_out) })),
+    inflight: draft.inflight.map(move),
+    undecided: draft.undecided.map(move),
   };
 }

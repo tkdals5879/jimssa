@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
+import { cx } from "@/lib/cx";
 
-export function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Modal({ title, onClose, children, footer, wide }: { title: string; wide?: boolean; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -24,7 +25,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
       onPointerDown={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-2xl bg-white p-0 text-forest shadow-xl sm:m-auto sm:max-w-[460px] sm:rounded-2xl"
+      className={cx("mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-2xl bg-white p-0 text-forest shadow-xl sm:m-auto sm:rounded-2xl", wide ? "sm:max-w-[600px]" : "sm:max-w-[460px]")}
     >
       <div className="flex max-h-[92dvh] flex-col">
         <div className="flex items-center justify-between border-b border-hair px-5 py-3.5">

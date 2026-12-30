@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useOpenShare } from "@/components/share/share-dialog";
 import { Avatar } from "@/components/ui/avatar";
 import { EXPENSE_CATEGORIES, EXPENSE_NAMES } from "@/lib/expense-view";
 import { money, won } from "@/lib/money";
@@ -46,6 +47,7 @@ export function SettleSummary({ data, result }: { data: SettleData; result: Sett
   const active = data.people.filter((person) => person.active);
   const shown = data.people.filter((person) => person.active || result.paid.has(person.id) || result.balances.get(person.id));
   const nameOf = (id: string) => data.people.find((person) => person.id === id)?.name ?? "일행";
+  const openShare = useOpenShare();
   const alone = active.length < 2 && shown.length < 2;
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-white lg:rounded-none lg:border-0 lg:bg-transparent">
@@ -58,6 +60,7 @@ export function SettleSummary({ data, result }: { data: SettleData; result: Sett
         {alone ? (
           <p className="rounded-[10px] bg-note px-4 py-3 text-[13px] leading-relaxed text-body">
             혼자 가는 여행이라 나눌 돈이 없어요. 일행을 초대하면 누가 얼마 보내면 되는지 계산해 드려요.
+            <button type="button" onClick={openShare} className="mt-1.5 block font-bold text-forest underline">일행 초대하기</button>
           </p>
         ) : (
           <>

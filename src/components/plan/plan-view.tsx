@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
 import { AddStop, type NewStop } from "@/components/plan/add-stop";
 import { DayTabs, type DayChoice } from "@/components/plan/day-tabs";
 import { HopRow } from "@/components/plan/hop-row";
+import { PlanLayout } from "@/components/plan/plan-layout";
 import { RouteBoard } from "@/components/plan/route-board";
 import { StartTimePanel } from "@/components/plan/start-time";
 import { StopDialog, type StopEdit } from "@/components/plan/stop-dialog";
@@ -15,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Toast } from "@/components/ui/toast";
 import { useSavingGuard } from "@/components/use-saving-guard";
-import { cx } from "@/lib/cx";
 import { clock } from "@/lib/dates";
 import { buildTrip } from "@/lib/timeline";
 import type { StopView, TripView } from "@/lib/trip-view";
@@ -54,9 +54,7 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
   const [adding, setAdding] = useState(false);
   const [timing, setTiming] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const swipe = useRef<number | null>(null);
   const clearMessage = useCallback(() => setMessage(null), []);
 
   const days = useMemo(() => buildTrip(view), [view]);
@@ -170,32 +168,7 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
   );
 
   return (
-    <div className="flex h-full flex-col lg:flex-row-reverse">
-      <h1 className="sr-only">{view.title} 일정</h1>
-      <section aria-label="동선" className={cx("shrink-0 transition-[height] duration-200 lg:h-full lg:min-w-0 lg:flex-1", expanded || adding ? "h-[78px]" : "h-[256px]")}>
-        <RouteBoard days={day ? [day] : days} single={Boolean(day)} />
-      </section>
-      <div className="relative z-10 -mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_-4px_16px_rgb(0_0_0/0.08)] lg:mt-0 lg:w-[460px] lg:flex-none lg:rounded-none lg:border-r lg:border-line lg:shadow-none">
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-label={expanded ? "지도 보기" : "일정 크게 보기"}
-          onClick={() => setExpanded(!expanded)}
-          onTouchStart={(event) => {
-            swipe.current = event.touches[0]?.clientY ?? null;
-          }}
-          onTouchEnd={(event) => {
-            const moved = (event.changedTouches[0]?.clientY ?? 0) - (swipe.current ?? 0);
-            if (Math.abs(moved) < 24) return;
-            event.preventDefault();
-            setExpanded(moved < 0);
-          }}
-          className="flex h-5 w-full shrink-0 touch-none items-center justify-center lg:hidden"
-        >
-          <span className="h-1 w-10 rounded-full bg-edge" />
-        </button>
-        {panel}
-      </div>
+    <PlanLayout title={view.title} compact={adding} board={<RouteBoard days={day ? [day] : days} single={Boolean(day)} />} panel={panel}>
       {editingStop && (
         <StopDialog
           key={editingStop.id}
@@ -207,6 +180,6 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
         />
       )}
       <Toast text={message} onDone={clearMessage} />
-    </div>
+    </PlanLayout>
   );
 }

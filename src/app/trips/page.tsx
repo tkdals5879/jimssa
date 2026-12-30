@@ -5,9 +5,11 @@ import { AppHeader } from "@/components/app-header";
 import { TripArt } from "@/components/trip/trip-art";
 import { Avatar, AvatarStack } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Icon } from "@/components/ui/icon";
 import { won } from "@/lib/money";
 import { requireUser } from "@/server/auth";
+import { cancelRequest } from "@/server/share-actions";
 import { listTrips, type PendingCard, type TripCard } from "@/server/trip-list";
 
 export const metadata: Metadata = { title: "내 여행" };
@@ -51,6 +53,10 @@ function Pending({ trip }: { trip: PendingCard }) {
         <Avatar name={trip.owner} color={trip.ownerColor} size={20} />
         {trip.owner}님이 참여 요청을 확인하면 함께 고칠 수 있어요.
       </p>
+      <form action={cancelRequest} className="mt-2">
+        <input type="hidden" name="trip" value={trip.id} />
+        <SubmitButton className="text-[13px] text-muted underline">요청 취소</SubmitButton>
+      </form>
     </li>
   );
 }

@@ -98,3 +98,19 @@ export function defaultTitle(airportIn: string, airportOut: string): string {
   const cities = [...new Set([findAirport(airportIn)?.city, findAirport(airportOut)?.city].filter(Boolean))];
   return `${cities.join("·")} 여행`;
 }
+
+export const TripSettings = z
+  .object({
+    title: z.string().trim().min(1, "여행 이름을 적어 주세요.").max(40, "여행 이름은 40자까지예요."),
+    party_size: z.number().int().min(1).max(20),
+    arrival_buffer_min: Buffer,
+    departure_buffer_min: Buffer,
+    nights_override: z.number().int().min(0).max(90).nullable(),
+    days_override: z.number().int().min(1).max(91).nullable(),
+    money_display: z.enum(["both", "local", "krw"]),
+  })
+  .partial()
+  .strict()
+  .refine((value) => Object.keys(value).length > 0);
+
+export type TripSettings = z.infer<typeof TripSettings>;
