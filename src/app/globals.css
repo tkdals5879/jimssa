@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coral: #ef917d;
+  --color-coral-dark: #e47f69;
+  --color-coral-soft: #fff1ec;
+  --color-forest: #3d5a4e;
+  --color-forest-dark: #324b41;
+  --color-forest-soft: #f1f6f3;
+  --color-sun: #f2d288;
+  --color-note: #fff6de;
+  --color-note-strong: #fff4d6;
+  --color-cream: #fff8f0;
+  --color-canvas: #fafaf8;
+  --color-ink: #1a1a1a;
+  --color-body: #3c4043;
+  --color-muted: #5f6368;
+  --color-faint: #9aa0a6;
+  --color-edge: #d5d9de;
+  --color-line: #e3e6ea;
+  --color-hair: #f1f3f4;
+  --color-warn: #824025;
+  --color-warn-soft: #fff4e6;
+  --color-alert: #c2410c;
+  --color-danger: #c92a2a;
+  --color-ok: #2f9e44;
+  --color-ok-soft: #e5f4e4;
+  --color-car: #7048e8;
+  --color-walk: #2f9e44;
+  --color-transit: #1f56c2;
+  --color-taxi: #b8860b;
+  --font-sans: var(--font-noto), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+@layer base {
+  html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    background: var(--color-canvas);
+    color: var(--color-forest);
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-transit);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  dialog {
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    background: rgb(26 26 26 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
