@@ -9,6 +9,7 @@ import { airport, findAirport, HOME_AIRPORTS } from "@/lib/airports";
 import { COUNTRIES } from "@/lib/countries";
 import { cx } from "@/lib/cx";
 import { addDays, dateLabel, diffDays, hoursAheadOfKorea, isDate, todayIn } from "@/lib/dates";
+import { withParticle } from "@/lib/korean";
 import { inflightHint, stayWarnings } from "@/lib/nights";
 import {
   activeLodgings, draftFlights, draftNights, emptyLodging, leavingAirport,
@@ -81,7 +82,7 @@ function timeNote(draft: ScheduleDraft): string {
     const item = airport(code);
     const hours = hoursAheadOfKorea(item.timeZone, date);
     const place = COUNTRIES[item.country]?.name ?? item.city;
-    const subject = `${place}${(place.charCodeAt(place.length - 1) - 0xac00) % 28 > 0 ? "은" : "는"}`;
+    const subject = withParticle(place, "은", "는");
     if (!hours) return `${subject} 한국과 시차가 없어요.`;
     return `${subject} 한국보다 ${Math.abs(hours)}시간 ${hours < 0 ? "느려요" : "빨라요"}.`;
   });
