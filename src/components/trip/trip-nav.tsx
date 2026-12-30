@@ -6,12 +6,13 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { cx } from "@/lib/cx";
 
-type Tab = { path: string; name: string; icon: IconName };
+type Tab = { path: string; name: string; icon: IconName; mobile?: boolean };
 
 const TABS: Tab[] = [
   { path: "", name: "일정", icon: "route" },
   { path: "/settle", name: "정산", icon: "receipt" },
   { path: "/pack", name: "체크리스트", icon: "packed" },
+  { path: "/settings", name: "더보기", icon: "more", mobile: true },
 ];
 
 function useActive(tripId: string) {
@@ -37,7 +38,7 @@ export function TripHeader({ tripId, title, detail, children }: { tripId: string
         <p className="truncate text-xs text-muted lg:text-[13px]">{detail}</p>
       </div>
       <nav aria-label="여행 메뉴" className="ml-4 hidden h-full flex-1 lg:flex">
-        {TABS.map((tab) => (
+        {TABS.filter((tab) => !tab.mobile).map((tab) => (
           <Link
             key={tab.path}
             href={`/trips/${tripId}${tab.path}`}
@@ -51,14 +52,23 @@ export function TripHeader({ tripId, title, detail, children }: { tripId: string
           </Link>
         ))}
       </nav>
-      <div className="flex shrink-0 items-center gap-2">{children}</div>
+      <div className="flex shrink-0 items-center gap-2">
+        {children}
+        <Link
+          href={`/trips/${tripId}/settings`}
+          aria-label="여행 설정"
+          aria-current={active({ path: "/settings", name: "", icon: "gear" }) ? "page" : undefined}
+          className="hidden h-9 w-9 items-center justify-center rounded-[10px] border border-edge hover:bg-hair aria-[current]:border-forest aria-[current]:bg-forest-soft lg:flex"
+        >
+          <Icon name="gear" size={16} />
+        </Link>
+      </div>
     </header>
   );
 }
 
 export function TripBottomNav({ tripId }: { tripId: string }) {
   const active = useActive(tripId);
-  if (TABS.length < 2) return null;
   return (
     <nav aria-label="여행 메뉴" className="flex shrink-0 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       {TABS.map((tab) => (
