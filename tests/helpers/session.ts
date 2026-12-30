@@ -1,5 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
-import type { BrowserContext } from "@playwright/test";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { newUser, stack, type TestUser } from "./supabase";
 
 export async function loginAs(context: BrowserContext, user: TestUser, baseURL: string) {
@@ -22,4 +22,8 @@ export async function freshUser(context: BrowserContext, name: string, baseURL: 
   const user = await newUser(name);
   await loginAs(context, user, baseURL);
   return user;
+}
+
+export async function settled(page: Page) {
+  await expect(page.locator("html:not([data-saving])")).toBeAttached();
 }

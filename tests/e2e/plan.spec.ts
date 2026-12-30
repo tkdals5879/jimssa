@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { joinTrip, newTrip, newUser, type TestUser } from "../helpers/supabase";
-import { freshUser, loginAs } from "../helpers/session";
+import { freshUser, loginAs, settled } from "../helpers/session";
 
 async function seedStops(user: TestUser, trip: string, day: number, titles: string[]) {
   const ids: string[] = [];
@@ -54,12 +54,14 @@ test("장소를 넣고, 체류와 출발 시간을 바꾸고, 옮기고, 지운�
   await expect(page.getByText("2일차로 옮겼어요")).toBeVisible();
   await page.getByRole("tab", { name: /2일차/ }).click();
   await expect(page.getByText("운세 뽑기")).toBeVisible();
+  await settled(page);
   await page.reload();
   await expect(page.getByRole("button", { name: /^체류 40분/ })).toBeVisible();
 
   await page.getByRole("button", { name: "쿠시다 신사 고치기" }).click();
   await page.getByRole("button", { name: "지우기" }).click();
   await expect(page.getByText("2일차에 넣은 장소가 없어요")).toBeVisible();
+  await settled(page);
   await page.reload();
   await expect(page.getByText("2일차에 넣은 장소가 없어요")).toBeVisible();
   expect(errors).toEqual([]);
@@ -81,7 +83,7 @@ test("순서를 키보드와 끌기로 바꾸면 저장된다", async ({ page, c
   await expect(page.getByText("가, 2번째 자리예요.")).toBeAttached();
   await page.keyboard.press("Space");
   await expect.poll(() => titles(page)).toEqual(["1나", "2가", "3다"]);
-  await page.waitForLoadState("networkidle");
+  await settled(page);
   await page.reload();
   await expect.poll(() => titles(page)).toEqual(["1나", "2가", "3다"]);
 

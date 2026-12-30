@@ -14,6 +14,7 @@ import { TripOverview } from "@/components/plan/trip-overview";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Toast } from "@/components/ui/toast";
+import { useSavingGuard } from "@/components/use-saving-guard";
 import { cx } from "@/lib/cx";
 import { clock } from "@/lib/dates";
 import { buildTrip } from "@/lib/timeline";
@@ -48,6 +49,7 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
   const params = useSearchParams();
   const [view, change] = useOptimistic(saved, applyChange);
   const [pending, startTransition] = useTransition();
+  useSavingGuard(pending);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [timing, setTiming] = useState(false);

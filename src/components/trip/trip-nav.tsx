@@ -11,6 +11,7 @@ type Tab = { path: string; name: string; icon: IconName };
 const TABS: Tab[] = [
   { path: "", name: "일정", icon: "route" },
   { path: "/settle", name: "정산", icon: "receipt" },
+  { path: "/pack", name: "체크리스트", icon: "packed" },
 ];
 
 function useActive(tripId: string) {
