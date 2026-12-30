@@ -22,6 +22,8 @@ npm run dev
 `npm run db:start`가 끝나면 나오는 `PUBLISHABLE_KEY`, `SECRET_KEY`를 `.env.local`에 넣어요.
 `.env.local`은 비밀값이 들어가는 파일이라 저장소에 올라가지 않아요.
 
+카카오·구글 로그인을 연결하고 인터넷에 올리는 방법은 [연결 안내](docs/SETUP.md)에 있어요.
+
 ## 검사
 
 | 명령 | 하는 일 |
