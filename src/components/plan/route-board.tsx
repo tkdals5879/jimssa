@@ -3,6 +3,21 @@
 import { dayColor, MODE_COLORS, UNDECIDED } from "@/components/plan/colors";
 import type { DayPlan, Hop } from "@/lib/timeline";
 
+export type MapProblem = "off" | "limit" | "key" | "load";
+
+const PROBLEMS: Record<MapProblem, string> = {
+  off: "구글 지도 키가 설정되지 않아",
+  limit: "오늘 쓸 수 있는 지도 무료 횟수를 다 써서",
+  key: "구글이 지도 키를 받아 주지 않아",
+  load: "구글 지도를 불러오지 못해",
+};
+
+const HINTS: Partial<Record<MapProblem, string>> = process.env.NODE_ENV === "development" ? {
+  off: ".env.local의 GOOGLE_MAPS_BROWSER_KEY와 SUPABASE_SECRET_KEY가 비어 있지 않은지, 같은 이름이 두 번 있지 않은지 확인해 주세요.",
+  key: ".env.local의 GOOGLE_MAPS_BROWSER_KEY 값을 확인해 주세요. 자세한 이유는 브라우저 콘솔에 나와요.",
+  load: "이유는 브라우저 콘솔과 터미널에 나와요.",
+} : {};
+
 type Point = { key: string; mark: string; title: string; square: boolean; hop: Hop | null };
 
 function pointsOf(day: DayPlan): Point[] {
@@ -40,7 +55,7 @@ function Line({ day, color }: { day: DayPlan; color?: string }) {
   );
 }
 
-export function RouteBoard({ days, single }: { days: DayPlan[]; single: boolean }) {
+export function RouteBoard({ days, single, problem = "off" }: { days: DayPlan[]; single: boolean; problem?: MapProblem }) {
   return (
     <div className="flex h-full flex-col overflow-auto bg-[#ECEDE7] pb-8 pt-20 lg:p-10">
       <div className="my-auto flex flex-col gap-5 lg:mx-auto lg:max-w-[880px] lg:gap-8">
@@ -50,7 +65,8 @@ export function RouteBoard({ days, single }: { days: DayPlan[]; single: boolean 
             <Line day={day} color={single ? undefined : dayColor(day.index)} />
           </div>
         ))}
-        <p className="hidden px-4 text-xs text-muted lg:block">구글 지도가 연결되지 않아 가는 순서만 보여줘요. 시간 계산과 일정 저장은 그대로 돼요.</p>
+        <p className="hidden px-4 text-xs text-muted lg:block">{PROBLEMS[problem]} 가는 순서만 보여줘요. 시간 계산과 일정 저장은 그대로 돼요.</p>
+        {HINTS[problem] && <p className="px-4 text-xs text-muted">{HINTS[problem]}</p>}
       </div>
     </div>
   );
