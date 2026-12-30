@@ -8,7 +8,10 @@ import { cx } from "@/lib/cx";
 
 type Tab = { path: string; name: string; icon: IconName };
 
-const TABS: Tab[] = [{ path: "", name: "일정", icon: "route" }];
+const TABS: Tab[] = [
+  { path: "", name: "일정", icon: "route" },
+  { path: "/settle", name: "정산", icon: "receipt" },
+];
 
 function useActive(tripId: string) {
   const pathname = usePathname();
