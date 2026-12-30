@@ -6,14 +6,16 @@
 
 ## 1. Supabase 프로젝트
 
-1. https://supabase.com 에서 Free 플랜으로 새 프로젝트를 만들어요. 지역은 Seoul을 골라요.
+1. https://supabase.com 에서 Free 플랜으로 새 프로젝트를 만들어요. 지역은 Seoul을 골라요. Grant API access to new tables automatically는 끄고, Enable RLS on new tables automatically는 켜요. GitHub 저장소를 연결한다면 Automatic branching은 요금이 붙을 수 있으니 꺼요.
 2. 이 저장소 폴더에서 DB 구조를 올려요. `<project-ref>`는 대시보드 주소에 있는 프로젝트 ID예요.
 
    ```bash
    npx supabase login
    npx supabase link --project-ref <project-ref>
-   npx supabase db push
+   npx supabase db push --remote
    ```
+
+   `--remote`를 빼면 내 컴퓨터의 연습용 DB로 올리려고 해서 연결 오류가 나요.
 
 3. Project Settings의 API Keys에서 Project URL, Publishable key, Secret key를 확인해요.
 
