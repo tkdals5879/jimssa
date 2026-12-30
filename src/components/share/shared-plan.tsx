@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { ErrorText } from "@/components/form/fields";
+import { MapBoard } from "@/components/map/map-board";
 import { DayTabs, type DayChoice } from "@/components/plan/day-tabs";
 import { ReadOnlyHop } from "@/components/plan/hop-row";
 import { PlanLayout } from "@/components/plan/plan-layout";
@@ -22,13 +23,14 @@ type Viewer = "guest" | "stranger" | "pending";
 
 const nothing = () => undefined;
 
-export function SharedPlan({ token, view, owner, viewer, openDay }: { token: string; view: TripView; owner: string; viewer: Viewer; openDay: number }) {
+export function SharedPlan({ token, view, owner, viewer, openDay, maps }: { maps: boolean; token: string; view: TripView; owner: string; viewer: Viewer; openDay: number }) {
   const router = useRouter();
   const [selected, setSelected] = useState<DayChoice>(openDay);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const days = useMemo(() => buildTrip(view), [view]);
   const day = selected === "all" ? null : days[selected - 1]!;
+  const shown = useMemo(() => (day ? [day] : days), [day, days]);
 
   useEffect(() => {
     const check = () => document.visibilityState === "visible" && router.refresh();
@@ -71,7 +73,7 @@ export function SharedPlan({ token, view, owner, viewer, openDay }: { token: str
       <div className="min-h-0 flex-1">
         <PlanLayout
           title={view.title}
-          board={<RouteBoard days={day ? [day] : days} single={Boolean(day)} />}
+          board={maps ? <MapBoard days={shown} single={Boolean(day)} share={token} /> : <RouteBoard days={shown} single={Boolean(day)} />}
           panel={(
             <>
               <p className="hidden items-center gap-2.5 border-b border-sun/60 bg-note px-5 py-3 text-[13px] lg:flex"><Icon name="lock" size={14} className="text-taxi" />보기 전용이에요. 숙소 위치와 항공편은 일행에게만 보여요.</p>

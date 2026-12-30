@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
 const port = Number(process.argv[2]);
 const counts = {};
+const maps = readFileSync(new URL("./maps.js", import.meta.url));
 
 const walk = (seconds) => ({ travelMode: "WALK", staticDuration: `${seconds}s`, polyline: { encodedPolyline: "_p~iF~ps|U_ulLnnqC" } });
 const ride = (name, seconds, from, to, stopCount) => ({
@@ -51,6 +53,30 @@ createServer(async (request, response) => {
   if (url.pathname === "/google/directions/v2:computeRoutes") {
     if (request.headers["x-goog-api-key"] !== "fake" || !request.headers["x-goog-fieldmask"] || request.headers["x-goog-fieldmask"].includes("*")) return send(400, {});
     return send(200, { routes: routes(JSON.parse(raw)) });
+  }
+  if (url.pathname === "/google/maps/api/js") {
+    response.writeHead(url.searchParams.get("key") === "fake-browser" ? 200 : 403, { "content-type": "text/javascript" });
+    return response.end(maps);
+  }
+  const mask = request.headers["x-goog-fieldmask"] ?? "";
+  const allowed = request.headers["x-goog-api-key"] === "fake" && mask && !mask.includes("*");
+  if (url.pathname === "/google/v1/places:searchText") {
+    if (!allowed || /rating|OpeningHours/.test(mask)) return send(400, {});
+    const { textQuery, includedType } = JSON.parse(raw);
+    if (textQuery.includes("없는")) return send(200, {});
+    const place = (id, text, types, shift) => ({
+      id, displayName: { text, languageCode: "ko" }, formattedAddress: `${text} 주소`, types, location: { latitude: 33.59 + shift, longitude: 130.41 + shift },
+    });
+    if (includedType === "lodging") return send(200, { places: [place("fake-hotel", `${textQuery} 호텔`, ["hotel", "lodging"], 0)] });
+    return send(200, { places: [
+      place("fake-first", textQuery, includedType === "restaurant" ? ["ramen_restaurant"] : ["shrine", "tourist_attraction"], 0.004),
+      place("fake-second", `${textQuery} 별관`, ["museum"], -0.004),
+    ] });
+  }
+  if (url.pathname.startsWith("/google/v1/places/fake-")) {
+    if (!allowed) return send(400, {});
+    const open = [0, 2, 3, 4, 5, 6].map((day) => ({ open: { day, hour: 9, minute: 0 }, close: { day, hour: 23, minute: 0 } }));
+    return send(200, { location: { latitude: 33.594, longitude: 130.414 }, rating: 4.3, userRatingCount: 1204, businessStatus: "OPERATIONAL", regularOpeningHours: { periods: open } });
   }
   return send(404, {});
 }).listen(port, "127.0.0.1");

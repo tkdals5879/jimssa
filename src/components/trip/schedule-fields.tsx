@@ -1,5 +1,6 @@
 "use client";
 
+import { LodgingSearch } from "@/components/trip/lodging-search";
 import { useId } from "react";
 import { AirportPicker } from "@/components/form/airport-picker";
 import { Choice, DateInput, Label, Notice, TextField, TimeInput } from "@/components/form/fields";
@@ -138,11 +139,13 @@ export function FlightFields({ draft, onChange }: Props) {
   );
 }
 
-function LodgingCard({ stay, title, onChange, onRemove }: {
+function LodgingCard({ stay, title, onChange, onRemove, google, airport }: {
   stay: LodgingDraft;
   title: string;
   onChange: (patch: Partial<LodgingDraft>) => void;
   onRemove?: () => void;
+  google: boolean;
+  airport: string;
 }) {
   const nights = isDate(stay.check_in) && isDate(stay.check_out) ? diffDays(stay.check_in, stay.check_out) : 0;
   return (
@@ -162,6 +165,14 @@ function LodgingCard({ stay, title, onChange, onRemove }: {
         value={stay.title}
         onChange={(value) => onChange({ title: value })}
       />
+      {google && (
+        <LodgingSearch
+          airport={airport}
+          title={stay.title}
+          placed={stay.lat !== null}
+          onPick={(hit) => onChange({ title: hit.title, address: hit.address, place_id: hit.id, lat: hit.lat, lng: hit.lng })}
+        />
+      )}
       <TextField
         label="주소"
         hint="선택"
@@ -190,7 +201,7 @@ function LodgingCard({ stay, title, onChange, onRemove }: {
   );
 }
 
-export function LodgingFields({ draft, onChange }: Props) {
+export function LodgingFields({ draft, onChange, google }: Props & { google: boolean }) {
   const name = useId();
   const shown = draft.sameLodging ? draft.lodgings.slice(0, 1) : draft.lodgings;
   const flights = draftFlights(draft);
@@ -231,6 +242,8 @@ export function LodgingFields({ draft, onChange }: Props) {
         <LodgingCard
           key={stay.key}
           stay={stay}
+          google={google}
+          airport={draft.airport_in}
           title={draft.sameLodging ? "숙소" : `숙소 ${index + 1}`}
           onChange={(patch) => patchStay(stay.key, patch)}
           onRemove={shown.length > 1 ? () => onChange({ lodgings: draft.lodgings.filter((item) => item.key !== stay.key) }) : undefined}

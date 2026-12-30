@@ -36,7 +36,7 @@ export default defineConfig({
       GOOGLE_API_BASE: `http://127.0.0.1:${fakePort}/google`,
       GOOGLE_DAILY_LIMIT: "100000",
       GOOGLE_MAPS_SERVER_KEY: "fake",
-      GOOGLE_MAPS_BROWSER_KEY: "",
+      GOOGLE_MAPS_BROWSER_KEY: "fake-browser",
     },
   }],
 });

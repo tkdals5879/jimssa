@@ -2,6 +2,8 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useOptimistic, useState, useTransition } from "react";
+import type { Mark, Spot } from "@/components/map/draw";
+import { MapBoard } from "@/components/map/map-board";
 import { AddStop, type NewStop } from "@/components/plan/add-stop";
 import { DayTabs, type DayChoice } from "@/components/plan/day-tabs";
 import { HopRow } from "@/components/plan/hop-row";
@@ -45,7 +47,7 @@ function applyChange(view: TripView, change: Change): TripView {
 
 type Outcome = { ok: true; data: unknown } | { ok: false; error: string };
 
-export function PlanView({ tripId, view: saved, openDay, google }: { tripId: string; view: TripView; openDay: number; google: boolean }) {
+export function PlanView({ tripId, view: saved, openDay, google, maps, city }: { tripId: string; view: TripView; openDay: number; google: boolean; maps: boolean; city: string }) {
   const params = useSearchParams();
   const [view, change] = useOptimistic(saved, applyChange);
   const [pending, startTransition] = useTransition();
@@ -53,14 +55,26 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [timing, setTiming] = useState(false);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [picking, setPicking] = useState(false);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const clearMessage = useCallback(() => setMessage(null), []);
 
   const days = useMemo(() => buildTrip(view), [view]);
+  const candidates = useMemo<Mark[]>(
+    () => (picking && spot ? [{ ...spot, key: "pick", text: "✓", title: "고른 위치", kind: "pick" }] : marks),
+    [picking, spot, marks],
+  );
+  const startPicking = useCallback((on: boolean) => {
+    setPicking(on);
+    setSpot(null);
+  }, []);
   const wanted = params.get("day");
   const selected: DayChoice = wanted === "all" ? "all" : (days.find((day) => String(day.index) === wanted)?.index ?? openDay);
   const day = selected === "all" ? null : days[selected - 1]!;
+  const shown = useMemo(() => (day ? [day] : days), [day, days]);
   const editingStop = view.stops.find((stop) => stop.id === editing);
 
   const select = (choice: DayChoice) => {
@@ -143,7 +157,22 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
         </>
       )}
       {day && adding ? (
-        <AddStop key={day.index} day={day} initial={query} pending={pending} onAdd={add} onClose={() => setAdding(false)} />
+        <AddStop
+          key={day.index}
+          tripId={tripId}
+          city={city}
+          day={day}
+          initial={query}
+          google={google}
+          maps={maps}
+          nearLodging={view.lodgings.some((stay) => stay.lat !== null)}
+          pending={pending}
+          spot={spot}
+          onAdd={add}
+          onClose={() => setAdding(false)}
+          onMarks={setMarks}
+          onPicking={startPicking}
+        />
       ) : (
         <div id="day-panel" role="tabpanel" aria-labelledby={`day-tab-${selected}`} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {day ? (
@@ -168,7 +197,11 @@ export function PlanView({ tripId, view: saved, openDay, google }: { tripId: str
   );
 
   return (
-    <PlanLayout title={view.title} compact={adding} board={<RouteBoard days={day ? [day] : days} single={Boolean(day)} />} panel={panel}>
+    <PlanLayout title={view.title} compact={adding && !(maps && (picking || marks.length > 0))}
+      board={maps
+        ? <MapBoard days={shown} single={Boolean(day)} candidates={candidates} onPick={picking ? setSpot : undefined} />
+        : <RouteBoard days={shown} single={Boolean(day)} />}
+      panel={panel}>
       {editingStop && (
         <StopDialog
           key={editingStop.id}

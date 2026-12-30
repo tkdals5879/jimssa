@@ -12,7 +12,7 @@ export function buildCsp(nonce: string, options: { dev: boolean; realtimeUrl?: s
     "style-src-attr 'unsafe-inline'",
     `img-src 'self' blob: data: ${MAPS_IMAGES}`,
     "font-src 'self' https://fonts.gstatic.com",
-    `connect-src 'self' ${MAPS_SCRIPT} https://*.googleapis.com https://*.gstatic.com ${socket}`.trim(),
+    `connect-src 'self' ${MAPS_SCRIPT} https://*.googleapis.com https://*.gstatic.com https://*.google.com data: blob: ${socket}`.trim(),
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
