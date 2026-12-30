@@ -44,7 +44,7 @@ function applyChange(view: TripView, change: Change): TripView {
 
 type Outcome = { ok: true; data: unknown } | { ok: false; error: string };
 
-export function PlanView({ tripId, view: saved, openDay }: { tripId: string; view: TripView; openDay: number }) {
+export function PlanView({ tripId, view: saved, openDay, google }: { tripId: string; view: TripView; openDay: number; google: boolean }) {
   const params = useSearchParams();
   const [view, change] = useOptimistic(saved, applyChange);
   const [pending, startTransition] = useTransition();
@@ -151,7 +151,9 @@ export function PlanView({ tripId, view: saved, openDay }: { tripId: string; vie
               key={day.index}
               day={day}
               readOnly={false}
-              renderHop={(hop) => <HopRow hop={hop} />}
+              renderHop={(hop) => (
+                <HopRow key={`${hop.from}>${hop.to}`} hop={hop} tripId={tripId} day={day.index} view={view} google={google} onMessage={setMessage} />
+              )}
               onReorder={(ids) => run(() => arrangeDay(tripId, day.index, ids), { type: "arrange", day: day.index, ids })}
               onStay={(id, minutes) => run(() => updateStop(id, { stay_min: minutes }), { type: "stop", id, patch: { stay_min: minutes } })}
               onEdit={setEditing}
@@ -161,7 +163,7 @@ export function PlanView({ tripId, view: saved, openDay }: { tripId: string; vie
           )}
         </div>
       )}
-      {day && !adding && <DaySummaryBar day={day} fare={null} />}
+      {day && !adding && <DaySummaryBar day={day} rates={view.rates} display={view.moneyDisplay} />}
     </>
   );
 

@@ -18,3 +18,23 @@ export function money(amount: number, currency: string): string {
 export function currencyName(currency: string): string {
   return CURRENCIES[currency]?.name ?? currency;
 }
+
+export function approxWon(amount: number): string {
+  const unit = amount >= 1000 ? 100 : 10;
+  return `약 ${(Math.round(amount / unit) * unit).toLocaleString("ko-KR")}원`;
+}
+
+export type MoneyDisplay = "both" | "local" | "krw";
+
+export function moneyParts(
+  amount: number,
+  currency: string,
+  display: MoneyDisplay,
+  rate: number | undefined,
+): { main: string; sub: string | null } {
+  const local = money(amount, currency);
+  if (currency === "KRW") return { main: local, sub: null };
+  const converted = rate ? approxWon(amount * rate) : null;
+  if (display === "krw" && converted) return { main: converted, sub: null };
+  return { main: local, sub: display === "both" ? converted : null };
+}

@@ -85,8 +85,8 @@ function SortableStop({ node, hop, dragging, onStay, onEdit }: {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cx("relative", isDragging && "z-10")}
     >
-      {!dragging && hop}
-      <div {...listeners} className={cx(CARD, "relative select-none [-webkit-touch-callout:none]", dragging && "my-2", isDragging && "border-forest shadow-lg")}>
+      <div className={cx(dragging && "pointer-events-none opacity-30")}>{hop}</div>
+      <div {...listeners} className={cx(CARD, "relative select-none [-webkit-touch-callout:none]", isDragging && "border-forest shadow-lg")}>
         <div className="absolute right-1.5 top-1.5 flex">
           <button type="button" aria-label={`${node.stop.title} 고치기`} onClick={onEdit} className={icon}><Icon name="more" /></button>
           <button
@@ -207,7 +207,7 @@ export function TimelineList({ day, readOnly, renderHop, onReorder, onStay, onEd
 
       {day.end && (
         <>
-          {day.endHop && !dragging ? hopOf(day.endHop) : day.nodes.length > 0 && <div className="h-2.5" />}
+          {day.endHop ? hopOf(day.endHop) : day.nodes.length > 0 && <div className="h-2.5" />}
           <AnchorCard anchor={day.end} time={day.endArrive === null ? UNKNOWN : `${clockWithDay(day.endArrive)} 도착`} />
         </>
       )}
