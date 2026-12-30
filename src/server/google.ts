@@ -36,7 +36,11 @@ export async function consume(service: Service, user: string): Promise<boolean> 
     p_monthly: MONTHLY[service],
     p_user_daily: PER_USER[service],
   });
-  return !error && data === true;
+  if (error) {
+    console.error("quota_error", service, error.code);
+    throw new GoogleUnavailable("error");
+  }
+  return data === true;
 }
 
 export async function callGoogle(input: {

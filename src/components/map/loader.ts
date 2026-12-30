@@ -1,20 +1,28 @@
 "use client";
 
+import type { MapProblem } from "@/components/plan/route-board";
+
 type Live = { node: HTMLDivElement; map: google.maps.Map };
 type MapWindow = Window & { jimssaMapReady?: () => void; gm_authFailure?: () => void };
 
 let loading: Promise<Live> | null = null;
-let broken = false;
-const watchers = new Set<() => void>();
+let broken: MapProblem | null = null;
+const watchers = new Set<(problem: MapProblem) => void>();
 
-function fail() {
-  broken = true;
-  for (const notify of watchers) notify();
+class MapError extends Error {
+  constructor(readonly problem: MapProblem) {
+    super(problem);
+  }
 }
 
-export function onMapFailure(notify: () => void) {
+function fail(problem: MapProblem) {
+  broken ??= problem;
+  for (const notify of watchers) notify(broken);
+}
+
+export function onMapFailure(notify: (problem: MapProblem) => void) {
   watchers.add(notify);
-  if (broken) notify();
+  if (broken) notify(broken);
   return () => {
     watchers.delete(notify);
   };
@@ -22,7 +30,7 @@ export function onMapFailure(notify: () => void) {
 
 async function start(share: string | undefined): Promise<Live> {
   const response = await fetch(`/api/map${share ? `?t=${encodeURIComponent(share)}` : ""}`, { method: "POST", cache: "no-store" });
-  if (!response.ok) throw new Error("map refused");
+  if (!response.ok) throw new MapError(response.status === 429 ? "limit" : response.status === 404 ? "off" : "load");
   const { src } = (await response.json()) as { src: string };
   const page = window as MapWindow;
   const nonce = document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce ?? "";
@@ -32,7 +40,7 @@ async function start(share: string | undefined): Promise<Live> {
   document.head.append(style);
   await new Promise<void>((resolve, reject) => {
     page.jimssaMapReady = resolve;
-    page.gm_authFailure = fail;
+    page.gm_authFailure = () => fail("key");
     const script = document.createElement("script");
     script.src = src;
     script.async = true;
@@ -53,7 +61,7 @@ async function start(share: string | undefined): Promise<Live> {
 
 export function liveMap(share?: string): Promise<Live> {
   loading ??= start(share).catch((error) => {
-    fail();
+    fail(error instanceof MapError ? error.problem : "load");
     throw error;
   });
   return loading;

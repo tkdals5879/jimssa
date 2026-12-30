@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { drawMark, drawStroke, scene, type Mark, type Spot } from "@/components/map/draw";
 import { liveMap, onMapFailure } from "@/components/map/loader";
 import { dayColor, MODE_COLORS } from "@/components/plan/colors";
-import { RouteBoard } from "@/components/plan/route-board";
+import { RouteBoard, type MapProblem } from "@/components/plan/route-board";
 import type { DayPlan } from "@/lib/timeline";
 import { MODE_NAMES, MODES } from "@/lib/trip-view";
 
@@ -26,13 +26,13 @@ export function MapBoard({ days, single, share, candidates = EMPTY, onPick }: {
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [height, setHeight] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<MapProblem | null>(null);
   const drawing = useMemo(() => scene(days, single), [days, single]);
   const marks = useMemo(() => [...drawing.marks, ...candidates], [drawing, candidates]);
   const found = candidates.filter((mark) => mark.kind === "candidate");
   const area = (found.length ? found : drawing.marks).map((mark) => `${mark.lat},${mark.lng}`).sort().join("|");
 
-  useEffect(() => onMapFailure(() => setFailed(true)), []);
+  useEffect(() => onMapFailure(setProblem), []);
 
   useEffect(() => {
     let gone = false;
@@ -95,7 +95,7 @@ export function MapBoard({ days, single, share, candidates = EMPTY, onPick }: {
     };
   }, [map, onPick]);
 
-  if (failed) return <RouteBoard days={days} single={single} />;
+  if (problem) return <RouteBoard days={days} single={single} problem={problem} />;
   const legend = legendOf(days, single);
   return (
     <div className="relative h-full bg-[#ECEDE7]">

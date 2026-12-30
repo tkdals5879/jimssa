@@ -4,6 +4,10 @@
 
 비밀값(Client Secret, Secret key, 구글 키)은 채팅이나 저장소에 올리지 말고 `.env.local` 또는 배포 서비스의 환경 변수에만 넣어요.
 
+## 0. 준비
+
+https://nodejs.org 에서 Node.js LTS를 설치해요. 22.12 이상이어야 하고, `node -v`로 확인할 수 있어요. 버전을 올린 뒤에는 `npm install`을 다시 실행해요.
+
 ## 1. Supabase 프로젝트
 
 1. https://supabase.com 에서 Free 플랜으로 새 프로젝트를 만들어요. 지역은 Seoul을 골라요. Grant API access to new tables automatically는 끄고, Enable RLS on new tables automatically는 켜요. GitHub 저장소를 연결한다면 Automatic branching은 요금이 붙을 수 있으니 꺼요.
@@ -67,6 +71,8 @@ Free 플랜은 1주일 동안 쓰지 않으면 프로젝트가 잠시 멈춰요.
 npm install
 npm run dev
 ```
+
+지도 대신 순서 그림이 나오면 `GOOGLE_MAPS_BROWSER_KEY`와 `SUPABASE_SECRET_KEY`에 모두 값이 있는지, 같은 이름이 아래에 빈칸으로 한 번 더 있지 않은지 확인해요.
 
 ## 7. 인터넷에 올리기
 

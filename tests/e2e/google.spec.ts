@@ -69,6 +69,7 @@ test("지도 횟수를 다 쓰면 순서 그림으로 바꾸고, 숙소는 검�
   const trip = await newTrip(user, { lodgings: [] });
   await page.route("**/api/map", (route) => route.fulfill({ status: 429, body: "null" }));
   await page.goto(`/trips/${trip}`);
+  await expect(page.getByText(/오늘 쓸 수 있는 지도 무료 횟수를 다 써서/)).toBeAttached();
   await expect(page.locator("[data-maps]")).toHaveCount(0);
   await page.goto(`/trips/${trip}/settings`);
   await page.getByRole("button", { name: /^숙소/ }).click();
@@ -81,6 +82,19 @@ test("지도 횟수를 다 쓰면 순서 그림으로 바꾸고, 숙소는 검�
   await expect(dialog).toBeHidden();
   const stay = await admin().from("lodgings").select("title, place_id, lat").eq("trip_id", trip).single();
   expect(stay.data).toMatchObject({ title: "하카타 호텔", place_id: "fake-hotel", lat: 33.59 });
+});
+
+test("지도가 안 뜨는 까닭을 나눠서 알려 준다", async ({ page, context, baseURL }) => {
+  const user = await freshUser(context, "상민", baseURL!);
+  const trip = await newTrip(user);
+  await page.goto(`/trips/${trip}`);
+  await expect(page.locator("[data-maps]")).toBeAttached();
+  await page.evaluate(() => (window as unknown as { gm_authFailure: () => void }).gm_authFailure());
+  await expect(page.getByText(/구글이 지도 키를 받아 주지 않아/)).toBeAttached();
+  await page.route("**/api/map", (route) => route.fulfill({ status: 503, body: "null" }));
+  await page.reload();
+  await expect(page.getByText(/구글 지도를 불러오지 못해/)).toBeAttached();
+  await expect(page.getByText(/env\.local/)).toHaveCount(0);
 });
 
 test("지도 열쇠는 로그인하거나 공유 링크가 있어야 준다", async ({ request, page, context, baseURL }) => {
