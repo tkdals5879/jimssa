@@ -103,7 +103,7 @@ export default async function TripsPage() {
         {(upcoming.length > 0 || pending.length > 0) && (
           <section aria-labelledby="upcoming">
             <h2 id="upcoming" className="mt-3 text-[15px] font-bold">다가오는 여행</h2>
-            <ul className="mt-3 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:mt-5">
+            <ul className="mt-3 grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:mt-5">
               {upcoming.map((trip) => <Upcoming key={trip.id} trip={trip} />)}
               {pending.map((trip) => <Pending key={trip.id} trip={trip} />)}
             </ul>
