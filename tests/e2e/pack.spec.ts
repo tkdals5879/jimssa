@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { admin, joinTrip, newTrip, newUser } from "../helpers/supabase";
-import { freshUser, loginAs } from "../helpers/session";
+import { freshUser, loginAs, settled } from "../helpers/session";
 
 test("템플릿에서 담고, 챙기고, 고치고, 지운다", async ({ page, context, baseURL }) => {
   const errors: string[] = [];
@@ -33,6 +33,7 @@ test("템플릿에서 담고, 챙기고, 고치고, 지운다", async ({ page, c
   await expect(essential.getByText("2 / 7", { exact: true })).toBeVisible();
   await expect(essential.getByRole("button", { name: "증명사진 고치기" })).toBeVisible();
   await expect.poll(async () => (await admin().from("pack_items").select("id", { count: "exact", head: true }).eq("trip_id", trip)).count).toBe(9);
+  await settled(page);
   await page.reload();
   await expect(essential.getByText("2 / 7", { exact: true })).toBeVisible();
   await essential.getByRole("button", { name: "비자 고치기" }).click();

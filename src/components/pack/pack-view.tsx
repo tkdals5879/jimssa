@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { Icon } from "@/components/ui/icon";
 import { Toast } from "@/components/ui/toast";
+import { useSavingGuard } from "@/components/use-saving-guard";
 import { PACK_CATEGORIES, PACK_NAMES, type NewPackItem, type PackItem } from "@/lib/pack";
 import { addPackCategory, addPackItems, changePackItem, removePackCategory, removePackItem } from "@/server/pack-actions";
 import type { PackData } from "@/server/pack-data";
@@ -28,7 +29,8 @@ const FILTERS = [["all", "전체"], ["mine", "내 것"], ["shared", "공용"]] a
 
 export function PackView({ tripId, data }: { tripId: string; data: PackData }) {
   const [items, change] = useOptimistic(data.items, apply);
-  const [, startSaving] = useTransition();
+  const [saving, startSaving] = useTransition();
+  useSavingGuard(saving);
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const [picking, setPicking] = useState(false);
   const [byHand, setByHand] = useState(false);
