@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
+import { PlaceId } from "@/lib/places";
 import { CATEGORIES } from "@/lib/trip-view";
 import { userDb } from "@/lib/supabase/server";
 import { dbFailure, failure, invalid, type Result } from "@/server/result";
@@ -17,7 +18,10 @@ const NewStop = z.object({
   address: Optional(200),
   category: z.enum(CATEGORIES),
   stay_min: Stay,
-});
+  place_id: PlaceId.nullable(),
+  lat: z.number().min(-90).max(90).nullable(),
+  lng: z.number().min(-180).max(180).nullable(),
+}).refine((stop) => (stop.lat === null) === (stop.lng === null));
 
 const StopPatch = z
   .object({ title: Title, address: Optional(200), memo: Optional(500), category: z.enum(CATEGORIES), stay_min: Stay })

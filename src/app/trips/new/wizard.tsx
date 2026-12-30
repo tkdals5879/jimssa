@@ -145,7 +145,7 @@ function Party({ party, me, onChange }: { party: number; me: string; onChange: (
   );
 }
 
-export default function Wizard({ me }: { me: string }) {
+export default function Wizard({ me, google }: { me: string; google: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [draft, setDraft] = useState(initialDraft);
@@ -273,7 +273,7 @@ export default function Wizard({ me }: { me: string }) {
               {step === 1 && <AirportFields draft={draft.schedule} onChange={patchSchedule} />}
               {step === 2 && <FlightFields draft={draft.schedule} onChange={patchSchedule} />}
               {step === 3 && <Party party={draft.party} me={me} onChange={(party) => patch({ party })} />}
-              {step === 4 && <LodgingFields draft={draft.schedule} onChange={patchSchedule} />}
+              {step === 4 && <LodgingFields google={google} draft={draft.schedule} onChange={patchSchedule} />}
               {step === 5 && flights && <Confirm draft={draft} flights={flights} onChange={patch} />}
             </div>
           </div>

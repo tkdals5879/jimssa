@@ -22,6 +22,10 @@ export function googleReady(): boolean {
   return Boolean(env().GOOGLE_MAPS_SERVER_KEY && env().SUPABASE_SECRET_KEY);
 }
 
+export function mapsReady(): boolean {
+  return Boolean(env().GOOGLE_MAPS_BROWSER_KEY && env().SUPABASE_SECRET_KEY);
+}
+
 export async function consume(service: Service, user: string): Promise<boolean> {
   const db = serviceDb();
   if (!db) return false;

@@ -3,6 +3,7 @@ import { splitLocal } from "@/lib/dates";
 import { tripLength } from "@/lib/nights";
 import { emptyLodging, withLodgingDates, type ScheduleDraft } from "@/lib/schedule-draft";
 import { requireUser } from "@/server/auth";
+import { googleReady } from "@/server/google";
 import { loadTrip } from "@/server/trip";
 
 const moment = (value: string) => {
@@ -46,6 +47,7 @@ export default async function SettingsPage({ params }: PageProps<"/trips/[id]/se
       people={approved.length}
       waiting={isOwner ? members.filter((member) => member.status === "pending").length : 0}
       isOwner={isOwner}
+      google={googleReady()}
       me={{ name: user.name, provider: user.provider, color: members.find((member) => member.mine)?.color ?? 0 }}
     />
   );

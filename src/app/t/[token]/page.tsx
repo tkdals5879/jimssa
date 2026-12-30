@@ -9,6 +9,7 @@ import { airport } from "@/lib/airports";
 import { todayIn } from "@/lib/dates";
 import { defaultDay } from "@/lib/timeline";
 import { currentUser } from "@/server/auth";
+import { mapsReady } from "@/server/google";
 import { loadShared } from "@/server/share-data";
 
 export const metadata: Metadata = { title: "공유한 여행", robots: { index: false, follow: false } };
@@ -37,6 +38,7 @@ export default async function SharedTripPage({ params }: PageProps<"/t/[token]">
     <SharedPlan
       token={token}
       view={view}
+      maps={mapsReady()}
       owner={owner}
       viewer={!user ? "guest" : status === "pending" ? "pending" : "stranger"}
       openDay={defaultDay(view, todayIn(airport(view.airportIn).timeZone))}

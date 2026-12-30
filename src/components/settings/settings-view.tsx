@@ -38,6 +38,7 @@ type Props = {
   people: number;
   waiting: number;
   isOwner: boolean;
+  google: boolean;
   me: { name: string; provider: string; color: number };
 };
 
@@ -196,7 +197,7 @@ export function SettingsView(props: Props) {
           />
         )}
       </div>
-      {(panel === "flights" || panel === "lodgings") && <ScheduleDialog tripId={tripId} saved={schedule} part={panel} onClose={close} />}
+      {(panel === "flights" || panel === "lodgings") && <ScheduleDialog google={props.google} tripId={tripId} saved={schedule} part={panel} onClose={close} />}
       {panel === "account" && <AccountDialog name={props.me.name} provider={props.me.provider} onClose={close} />}
       {panel && panel !== "flights" && panel !== "lodgings" && panel !== "account" && <SettingDialog props={props} panel={panel} onClose={close} />}
     </div>

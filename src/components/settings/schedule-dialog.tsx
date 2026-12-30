@@ -12,10 +12,11 @@ import {
 } from "@/lib/schedule-draft";
 import { saveSchedule } from "@/server/settings-actions";
 
-export function ScheduleDialog({ tripId, saved, part, onClose }: {
+export function ScheduleDialog({ tripId, saved, part, google, onClose }: {
   tripId: string;
   saved: ScheduleDraft;
   part: "flights" | "lodgings";
+  google: boolean;
   onClose: () => void;
 }) {
   const [step, setStep] = useState(part);
@@ -82,7 +83,7 @@ export function ScheduleDialog({ tripId, saved, part, onClose }: {
       ) : (
         <div className="flex flex-col gap-4">
           {part === "flights" && <Notice title="숙소 날짜도 확인해 주세요">항공편이 바뀌어서 숙소 날짜를 맞춰야 해요. 저장을 누르면 항공편까지 함께 저장돼요.</Notice>}
-          <LodgingFields draft={draft} onChange={patch} />
+          <LodgingFields google={google} draft={draft} onChange={patch} />
         </div>
       )}
     </Modal>

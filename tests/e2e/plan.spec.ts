@@ -26,9 +26,10 @@ test("장소를 넣고, 체류와 출발 시간을 바꾸고, 옮기고, 지운�
 
   await page.getByRole("textbox", { name: "1일차에 장소 추가" }).fill("쿠시다 신사");
   await page.getByRole("button", { name: "추가", exact: true }).click();
+  await page.getByRole("button", { name: "지도에서 직접 고르기" }).click();
   await expect(page.getByLabel("장소 이름")).toHaveValue("쿠시다 신사");
   await page.getByLabel("주소").fill("하카타구 가미카와바타마치");
-  await page.getByRole("button", { name: "넣기" }).click();
+  await page.getByRole("button", { name: "넣기", exact: true }).click();
   await expect(page.getByRole("heading", { name: /쿠시다 신사/ })).toBeVisible();
   await expect(page.getByText("방문 1곳")).toBeVisible();
   await expect(page.getByText("미정 2구간")).toBeVisible();

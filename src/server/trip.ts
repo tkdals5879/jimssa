@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { localCurrencies } from "@/lib/airports";
-import { addDays, diffDays, duration, rangeLabel, splitLocal } from "@/lib/dates";
+import { addDays, diffDays, duration, rangeLabel, splitLocal, todayIn } from "@/lib/dates";
 import { Hours } from "@/lib/hours";
 import { lengthLabel, tripLength } from "@/lib/nights";
 import { userDb } from "@/lib/supabase/server";
 import type { Category, LegView, Mode, Step, TripView } from "@/lib/trip-view";
 import { requireUser } from "@/server/auth";
+import { keepPlacesFresh } from "@/server/places";
 import { latestRates } from "@/server/fx";
 
 export type Member = {
@@ -48,6 +49,7 @@ export const loadTrip = cache(async (id: string) => {
     members,
     approved: members.filter((member) => member.status === "approved"),
     me: members.find((member) => member.mine && member.status === "approved") ?? notFound(),
+    userId: user.id,
     isOwner: trip.owner_id === user.id,
     startsOn,
     endsOn,
@@ -77,6 +79,7 @@ export async function loadPlan(id: string): Promise<TripView> {
   ]);
   if (stops.error || legs.error || starts.error) throw new Error("plan load failed");
   const arrives = splitLocal(trip.out_arrives_at);
+  if (loaded.endsOn >= todayIn("Asia/Seoul")) keepPlacesFresh(loaded.userId, stops.data, loaded.lodgings);
   const currencies = localCurrencies(trip.airport_in, trip.airport_out);
   const { leavesOn, leaveBy } = leaving(trip.back_departs_at, trip.departure_buffer_min, arrives.date);
   return {
