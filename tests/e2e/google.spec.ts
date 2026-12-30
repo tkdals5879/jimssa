@@ -64,6 +64,34 @@ test("지도를 눌러 위치를 골라 직접 넣는다", async ({ page, contex
   expect(stop.data?.place_id).toBeNull();
 });
 
+test("동선 강조를 켜면 지도가 옅어지고, 다음에 열어도 그대로다", async ({ page, context, baseURL }) => {
+  let loads = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/map") loads += 1;
+  });
+  const user = await freshUser(context, "상민", baseURL!);
+  const trip = await newTrip(user);
+  const added = await user.client.rpc("add_stop", { p_trip: trip, p_day: 2, p: { title: "공원", lat: 33.6, lng: 130.42 } });
+  expect(added.error).toBeNull();
+  await admin().from("stops").update({ lat: 33.6, lng: 130.42 }).eq("trip_id", trip);
+  await page.goto(`/trips/${trip}?day=2`);
+  const map = page.locator("[data-maps]");
+  const toggle = page.getByRole("button", { name: "동선 강조" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(map).toHaveAttribute("data-styles", "0");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(map).not.toHaveAttribute("data-styles", "0");
+  await expect(map.getByRole("img", { name: "공원" })).toBeAttached();
+  await toggle.click();
+  await expect(map).toHaveAttribute("data-styles", "0");
+  await toggle.click();
+  expect(loads).toBe(1);
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(map).not.toHaveAttribute("data-styles", "0");
+});
+
 test("지도 횟수를 다 쓰면 순서 그림으로 바꾸고, 숙소는 검색해서 고른다", async ({ page, context, baseURL }) => {
   const user = await freshUser(context, "상민", baseURL!);
   const trip = await newTrip(user, { lodgings: [] });

@@ -26,7 +26,9 @@
         this.handlers.forEach((run) => run({ latLng: new LatLng(lat, lng) }));
       });
     }
-    setOptions() {}
+    setOptions(options) {
+      if (options.styles) this.node.dataset.styles = String(options.styles.length);
+    }
     setZoom() {}
     setCenter(point) { this.base = { lat: point.lat, lng: point.lng }; this.redraw(); }
     fitBounds(bounds) {
