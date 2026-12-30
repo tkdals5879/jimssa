@@ -89,13 +89,16 @@ test("순서를 키보드와 끌기로 바꾸면 저장된다", async ({ page, c
     await page.getByRole("button", { name: "일정 크게 보기" }).click();
     await page.waitForTimeout(300);
   }
-  const from = (await page.getByRole("button", { name: "나 순서 바꾸기" }).boundingBox())!;
+  const handle = page.getByRole("button", { name: "나 순서 바꾸기" });
+  await handle.click({ trial: true });
+  const from = (await handle.boundingBox())!;
   await page.mouse.move(from.x + 10, from.y + 10);
   await page.mouse.down();
-  await page.mouse.move(from.x + 10, from.y + 40, { steps: 4 });
-  const to = (await page.getByRole("button", { name: "가 순서 바꾸기" }).boundingBox())!;
-  await page.mouse.move(from.x + 10, to.y + 10, { steps: 8 });
-  await page.waitForTimeout(100);
+  const moved = page.getByText("나, 2번째 자리예요.");
+  for (let step = 1; step < 60 && !(await moved.count()); step += 1) {
+    await page.mouse.move(from.x + 10, from.y + 10 + step * 6);
+    await page.waitForTimeout(40);
+  }
   await page.mouse.up();
   await expect.poll(() => titles(page)).toEqual(["1가", "2나", "3다"]);
 });
