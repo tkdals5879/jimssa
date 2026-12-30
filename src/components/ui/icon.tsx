@@ -10,7 +10,7 @@ const PATHS = {
   search: <><circle cx="7" cy="7" r="4.6" /><path d="M10.5 10.5L14 14" /></>,
   clock: <><circle cx="8" cy="8" r="6.2" /><path d="M8 4.6V8l2.4 1.6" /></>,
   pin: <><path d="M8 14.2S3 9.9 3 6.4a5 5 0 0 1 10 0c0 3.5-5 7.8-5 7.8z" /><circle cx="8" cy="6.4" r="1.7" /></>,
-  plane: <path d="M14 8c0-.8-.7-1.2-1.5-1.2H9.8L6.6 2H5.2l1.4 4.8H4L2.7 5.3H1.6L2.4 8l-.8 2.7h1.1L4 9.2h2.6L5.2 14h1.4l3.2-4.8h2.7C13.3 9.2 14 8.8 14 8z" />,
+  plane: <path transform="rotate(45 8 8) scale(0.667)" strokeWidth="2.1" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />,
   bag: <><rect x="2" y="5" width="12" height="8.6" rx="1.6" /><path d="M5.6 5V3.6c0-.6.5-1.1 1.1-1.1h2.6c.6 0 1.1.5 1.1 1.1V5M2 9h12" /></>,
   route: <><circle cx="3.6" cy="12.4" r="1.6" /><circle cx="12.4" cy="3.6" r="1.6" /><path d="M5 11.4l6-6.6" /></>,
   receipt: <><path d="M3.5 2v12l1.5-1 1.5 1L8 13l1.5 1 1.5-1 1.5 1V2z" /><path d="M6 5.5h4M6 8.5h4" /></>,
