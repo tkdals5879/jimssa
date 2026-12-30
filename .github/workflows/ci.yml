@@ -8,10 +8,16 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+env:
+  SUPABASE_TELEMETRY_DISABLED: "1"
+  SUPABASE_AUTH_KAKAO_CLIENT_ID: local
+  SUPABASE_AUTH_KAKAO_SECRET: local
+  SUPABASE_AUTH_GOOGLE_CLIENT_ID: local
+  SUPABASE_AUTH_GOOGLE_SECRET: local
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +30,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npx supabase start
+      - run: npm run test:db
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --trace off

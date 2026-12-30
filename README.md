@@ -29,6 +29,7 @@ npm run dev
 | `npm run lint` | 코드 규칙과 주석 검사 |
 | `npm run typecheck` | 타입 검사 |
 | `npm test` | 계산 로직 테스트 |
+| `npm run test:db` | DB 권한과 규칙 테스트 (`npm run db:start` 후) |
 | `npm run test:e2e` | 실제 브라우저로 화면 테스트 (`npm run build` 후) |
 
 ## 브랜치
